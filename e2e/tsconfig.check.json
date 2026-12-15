@@ -1,0 +1,5 @@
+{
+  // Solo para tsc: busca @playwright/test junto a kit/e2e/sale.ts, fuera de e2e/. Playwright lo encuentra solo y con esto fallaría.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "paths": { "@playwright/test": ["./node_modules/@playwright/test/index"] } }
+}

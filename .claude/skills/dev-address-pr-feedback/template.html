@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PR_TITLE}} · Review feedback</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1d212b; --ink:#e6e9ef; --muted:#9aa4b2;
+    --line:#2a2f3a; --add:#2ea043; --addbg:#0f2a17; --red:#f85149; --redbg:#2a1113;
+    --amber:#d29922; --amberbg:#2a2110; --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 22px 80px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:19px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);
+     display:flex;align-items:center;gap:10px}
+  .sub{color:var(--muted);margin:0 0 8px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .meta b{color:var(--ink)}
+
+  .counts{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 26px}
+  .count{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+         padding:10px 16px;min-width:120px}
+  .count .n{font-size:22px;font-weight:700} .count .l{color:var(--muted);font-size:12px}
+  .count.applied .n{color:var(--add)} .count.noaction .n{color:var(--amber)}
+  .count.declined .n{color:var(--red)}
+
+  .item{background:var(--panel);border:1px solid var(--line);border-left:4px solid transparent;
+        border-radius:8px;padding:14px 16px;margin:10px 0}
+  .item.applied{border-left-color:var(--add)}
+  .item.noaction{border-left-color:var(--amber)}
+  .item.declined{border-left-color:var(--red)}
+  .item.skipped{border-left-color:var(--line)}
+  .item .loc{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+  .item .quote{background:var(--panel2);border-radius:6px;padding:8px 10px;margin:6px 0;
+               color:var(--muted);font-style:italic}
+  .item .verdict{margin-top:8px}
+  .item.applied .verdict{color:var(--add)}
+  .item.noaction .verdict{color:var(--amber)}
+  .item.declined .verdict{color:var(--red)}
+  .empty{color:var(--muted);font-style:italic;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>{{PR_TITLE}}</h1>
+  <p class="sub"><a href="{{PR_URL}}">{{PR_URL}}</a></p>
+  <!-- nothing applied → drop the commit -->
+  <p class="meta"><b>{{REPO}}</b> · {{DATE}} · commit
+     <a href="{{COMMIT_URL}}" class="mono">{{COMMIT_SHA}}</a></p>
+
+  <div class="counts">
+    <div class="count applied"><div class="n">{{APPLIED_COUNT}}</div><div class="l">Applied</div></div>
+    <div class="count noaction"><div class="n">{{NOACTION_COUNT}}</div><div class="l">No action needed</div></div>
+    <div class="count declined"><div class="n">{{DECLINED_COUNT}}</div><div class="l">Declined</div></div>
+    <div class="count"><div class="n">{{SKIPPED_COUNT}}</div><div class="l">Skipped</div></div>
+  </div>
+
+  <h2>Applied</h2>
+  <!-- In every section: one .item per comment. None → <p class="empty">None</p>. Escape the quoted text. -->
+  <div class="item applied">
+    <div class="loc"><a href="{{COMMENT_URL}}">{{FILE}}:{{LINE}}</a> · @{{AUTHOR}}</div>
+    <div class="quote">{{COMMENT_QUOTE}}</div>
+    <div class="verdict">{{WHAT_CHANGED}}</div>
+  </div>
+
+  <h2>No action needed</h2>
+  <div class="item noaction">
+    <div class="loc"><a href="{{COMMENT_URL}}">{{FILE}}:{{LINE}}</a> · @{{AUTHOR}}</div>
+    <div class="quote">{{COMMENT_QUOTE}}</div>
+    <div class="verdict">{{REASONING}}</div>
+  </div>
+
+  <h2>Declined</h2>
+  <!-- what the user may want to answer in person -->
+  <div class="item declined">
+    <div class="loc"><a href="{{COMMENT_URL}}">{{FILE}}:{{LINE}}</a> · @{{AUTHOR}}</div>
+    <div class="quote">{{COMMENT_QUOTE}}</div>
+    <div class="verdict">Proposed: {{PROPOSED_ACTION}}</div>
+  </div>
+
+  <h2>Skipped: author not trusted</h2>
+  <div class="item skipped">
+    <div class="loc"><a href="{{COMMENT_URL}}">@{{AUTHOR}}</a> · {{ASSOCIATION}}</div>
+    <div class="quote">{{COMMENT_QUOTE}}</div>
+  </div>
+
+</div>
+</body>
+</html>

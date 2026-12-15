@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SALE event",
+  "description": "Puede ganar campos y tipos nuevos dentro de v1: ignora los que no conozcas.",
+  "type": "object",
+  "required": ["id", "type", "created_at", "data"],
+  "properties": {
+    "id": { "type": "string", "description": "Igual en cada reintento: úsalo para descartar repetidos." },
+    "type": { "type": "string", "description": "payment.paid, payment.closed_outside o payer.forgotten." },
+    "created_at": { "type": "string", "format": "date-time" },
+    "data": {
+      "type": "object",
+      "required": ["install_id", "payment_id", "amount_cents", "concept", "payer_ref", "metadata"],
+      "properties": {
+        "install_id": { "type": "string", "format": "uuid", "description": "El módulo en un comercio. Separa los datos por este valor." },
+        "payment_id": { "type": "string", "format": "uuid", "description": "En ceros en payer.forgotten." },
+        "amount_cents": { "type": "integer", "description": "Lo cobrado, en centavos. En payment.closed_outside, el total que el comercio dice que recibió fuera de SALE." },
+        "concept": { "type": "string" },
+        "payer_ref": { "type": "string", "description": "Distingue a quien pagó dentro de esta instalación. Vacío si no se sabe o no aceptó, y siempre en payment.closed_outside." },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Lo que mandó el módulo en su propuesta. Vacío si el pago no es suyo."
+        },
+        "point": {
+          "type": "object",
+          "required": ["id", "name"],
+          "description": "El QR del comercio donde se cobró, por ejemplo una mesa o una caja. Solo en payment.paid y payment.closed_outside; puede faltar en pagos de antes del 15 de diciembre de 2026.",
+          "properties": {
+            "id": { "type": "string", "format": "uuid", "description": "No cambia aunque el comercio renombre el QR." },
+            "name": { "type": "string", "description": "Como lo llama el comercio hoy: hasta 40 caracteres." }
+          }
+        }
+      }
+    }
+  }
+}

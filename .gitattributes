@@ -1,0 +1,4 @@
+# Finales de línea LF también en Windows: gofmt y el Makefile los necesitan.
+* text=auto eol=lf
+*.png binary
+*.gif binary

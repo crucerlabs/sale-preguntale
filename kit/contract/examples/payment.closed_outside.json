@@ -1,0 +1,19 @@
+{
+  "id": "evt_0198f2a0-0000-7000-8000-000000000002",
+  "type": "payment.closed_outside",
+  "created_at": "2026-01-05T18:45:00Z",
+  "data": {
+    "install_id": "0198f2a0-0000-7000-8000-00000000000a",
+    "payment_id": "0198f2a0-0000-7000-8000-00000000000d",
+    "amount_cents": 4500,
+    "concept": "1 Taco",
+    "payer_ref": "",
+    "metadata": {
+      "order_id": "43"
+    },
+    "point": {
+      "id": "0198f2a0-0000-7000-8000-00000000000c",
+      "name": "Mesa 4"
+    }
+  }
+}

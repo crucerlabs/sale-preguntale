@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SALE proposal",
+  "type": "object",
+  "required": ["session_token", "install_id", "amount_cents", "concept"],
+  "properties": {
+    "session_token": { "type": "string", "description": "El pase que llegó en el fragmento de la dirección." },
+    "install_id": { "type": "string", "format": "uuid", "description": "El parámetro install_id de la dirección." },
+    "screen": {
+      "enum": ["customer", "team"],
+      "description": "La pantalla que propone. Si el pase es de otra, SALE contesta wrong_screen. Sin este campo, acepta el pase de customer o de team."
+    },
+    "amount_cents": { "type": "integer", "minimum": 1 },
+    "concept": { "type": "string", "maxLength": 40, "description": "Lo lee quien paga." },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Vuelve tal cual en payment.paid y payment.closed_outside. Sin datos personales."
+    }
+  }
+}

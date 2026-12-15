@@ -1,0 +1,18 @@
+name: sale-modulo
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    environment: { POSTGRES_USER: modulo, POSTGRES_PASSWORD: dev, POSTGRES_DB: modulo }
+    volumes: ["./sale.sql:/docker-entrypoint-initdb.d/sale.sql:ro"]
+    ports: ["127.0.0.1:54339:5432"]
+    healthcheck:
+      { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "modulo"], interval: 1s, retries: 60 }
+  # SALE de verdad, compilado, con el banco y el comercio simulados. Su tablero: http://localhost:8780
+  sale:
+    image: ${SALE_DEV_IMAGE:-ghcr.io/sale-mx/sale-dev:latest}
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      SALE_DATABASE_URL: postgres://modulo:dev@postgres:5432/sale?sslmode=disable
+      SALE_DEV_MODULES: ${MODULE_ID:?usa make, y en sale.module.json un id de 2 a 20 letras minúsculas}=http://localhost:8782
+    ports: ["127.0.0.1:8780:8780", "127.0.0.1:8781:8781"]
+    extra_hosts: ["host.docker.internal:host-gateway"]

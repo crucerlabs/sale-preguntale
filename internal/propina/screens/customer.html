@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Propina</title>
+    <link rel="stylesheet" href="ui/sale.css" />
+    <script type="module" src="bill.js"></script>
+  </head>
+  <body data-sale-origin="{{.SaleOrigin}}">
+    <h1>¿Cuánto es tu cuenta?</h1>
+    <form data-proposals="proposals">
+      <label>
+        Total de la cuenta, en pesos
+        <input name="bill" type="number" inputmode="decimal" min="0.01" max="{{.MaxBill}}" step="0.01" placeholder="0.00" required />
+      </label>
+      <fieldset>
+        <legend>Propina</legend>
+        <div class="choices">
+          <label><input type="radio" name="percent" value="0" checked />Sin propina</label>
+          {{range .Percents}}<label><input type="radio" name="percent" value="{{.}}" />{{.}}%</label>{{end}}
+        </div>
+      </fieldset>
+      <p id="problem" class="problem" role="alert" hidden></p>
+      <button class="primary">Seguir</button>
+    </form>
+  </body>
+</html>

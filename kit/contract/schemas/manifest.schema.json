@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SALE module manifest",
+  "description": "El módulo la publica en <dirección>/sale.module.json. SALE la lee al registrarlo con su llave: un cambio posterior no tiene efecto hasta que SALE lo apruebe.",
+  "type": "object",
+  "required": ["contract", "id", "name", "description", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "contract": { "const": "1", "description": "Versión mayor del contrato." },
+    "id": { "type": "string", "pattern": "^[a-z]{2,20}$", "description": "Identificador único. No cambia ni se reutiliza." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 30, "description": "Nombre que ven el comercio y quien paga. No puede repetirse (se compara sin acentos, mayúsculas, espacios ni signos) ni parecer de SALE, de un banco o de un medio de pago. Tampoco lleva direcciones web, correos, teléfonos ni letras de otros alfabetos." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Qué le resuelve al comercio, dicho en una frase: «Tus clientes piden y pagan desde su mesa»." },
+    "operator": {
+      "type": "object",
+      "description": "Quién responde por el módulo. Opcional: lo que ve el comercio lo registra SALE con tu llave.",
+      "required": ["name", "contact"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "contact": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Correo o página de contacto." }
+      }
+    },
+    "icon": { "$ref": "#/$defs/path", "description": "PNG cuadrado, de 128 a 512 px por lado y hasta 256 KB. SALE lo guarda al leer la ficha. Sin él, se usa la inicial del nombre." },
+    "website": { "type": "string", "pattern": "^https://", "maxLength": 200, "description": "Página del módulo, para que el comercio sepa más." },
+    "keywords": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 30 },
+      "description": "Con qué palabras lo buscaría un comercio: «reservas», «mesas», «anticipo»."
+    },
+    "business_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["restaurants", "retail", "beauty", "health", "sports", "education", "services", "events"] },
+      "description": "Para qué giros es: restaurantes y cafés, tiendas, belleza, salud, deporte, clases, servicios, eventos. Sin ninguno, sirve a cualquier negocio."
+    },
+    "screens": {
+      "type": "object",
+      "description": "Rutas de sus pantallas, desde la dirección del módulo. Todas son opcionales.",
+      "additionalProperties": false,
+      "properties": {
+        "customer": { "$ref": "#/$defs/path", "description": "Quien paga arma su pedido." },
+        "team": { "$ref": "#/$defs/path", "description": "El equipo del comercio arma la cuenta." },
+        "merchant": { "$ref": "#/$defs/path", "description": "El dueño configura el módulo." }
+      }
+    },
+    "events": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/$defs/path", "description": "Recibe los eventos con POST." },
+        "all_payments": {
+          "type": "boolean",
+          "default": false,
+          "description": "false: solo los pagos que propuso el módulo. true: todos los del comercio, que lo ve al encenderlo."
+        }
+      }
+    },
+    "payer_purpose": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Para qué reconoce a quien paga, en infinitivo y sin «tu» ni «su»: «sumar puntos». Vacío, nunca recibe payer_ref."
+    },
+    "camera": {
+      "type": "object",
+      "description": "Para qué usa la cámara, en infinitivo y sin «tu» ni «su». Lo acepta cada comercio; en la pantalla de quien paga, además, SALE le pregunta a cada persona. Vacío, no la pide.",
+      "additionalProperties": false,
+      "properties": {
+        "business": { "type": "string", "maxLength": 40, "description": "En las pantallas team y merchant: «leer códigos de barras». Pide al menos una de ellas." },
+        "customer": { "type": "string", "maxLength": 40, "description": "En la pantalla customer: «leer cupones». Pide esa pantalla." }
+      }
+    },
+    "is_paid": { "type": "boolean", "default": false, "description": "Tendrá cuota para el comercio." },
+    "stores": { "type": "array", "items": { "type": "string" }, "description": "Qué datos guarda y por cuánto tiempo. Se usa en la revisión." },
+    "external_services": {
+      "type": "array",
+      "description": "Servicios ajenos que llama su servidor. Se usa en la revisión.",
+      "items": {
+        "type": "object",
+        "required": ["host", "purpose", "sends", "personal_data"],
+        "additionalProperties": false,
+        "properties": {
+          "host": { "type": "string" },
+          "purpose": { "type": "string" },
+          "sends": { "type": "array", "items": { "type": "string" } },
+          "personal_data": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "$defs": { "path": { "type": "string", "pattern": "^/([^/].*)?$" } }
+}

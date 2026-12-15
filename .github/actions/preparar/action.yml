@@ -1,0 +1,24 @@
+name: preparar
+description: Instala Go, Node y las pruebas en navegador
+inputs:
+  carpeta:
+    description: Dónde está el módulo
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ inputs.carpeta }}/go.mod
+        cache-dependency-path: ${{ inputs.carpeta }}/go.sum
+    - uses: pnpm/action-setup@v4
+      with:
+        package_json_file: ${{ inputs.carpeta }}/e2e/package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.carpeta }}/e2e/pnpm-lock.yaml
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+      working-directory: ${{ inputs.carpeta }}/e2e

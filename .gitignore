@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+playwright-report/
+bin/
+scratch/
+.env*
+# Las instrucciones para Claude van en el repositorio aunque tu Git las ignore en todos lados.
+!/CLAUDE.md
+!/.claude/
+.claude/settings.local.json

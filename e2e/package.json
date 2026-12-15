@@ -1,0 +1,17 @@
+{
+  "name": "pruebas-en-navegador",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.1",
+  "scripts": {
+    "check": "biome check .. && tsc --noEmit -p tsconfig.check.json",
+    "format": "biome check --write ..",
+    "test": "playwright install chromium && playwright test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

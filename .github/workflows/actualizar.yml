@@ -1,0 +1,29 @@
+# Trae lo nuevo de SALE y lo guarda solo si todas las pruebas pasan.
+name: actualizar
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # La plantilla oficial recibe el contrato de SALE; los demás repositorios, el kit de la plantilla.
+      - run: make ${{ github.repository == 'sale-mx/sale-modulo' && 'contrato' || 'kit' }}
+      - uses: ./.github/actions/preparar
+      - run: make check
+      - run: make test
+      - run: make e2e
+      - name: Guardar si algo cambió
+        run: |
+          git add kit .claude/skills
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Lo que la plantilla pide copiar a tus archivos, en el mensaje del commit.
+          git commit -m "chore: update SALE kit" -m "$(git diff --cached -U0 kit/CAMBIOS.md | sed -n 's/^+\([^+]\)/\1/p')"
+          git push

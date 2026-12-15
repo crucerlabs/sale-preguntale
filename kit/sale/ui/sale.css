@@ -1,0 +1,172 @@
+:root {
+  --brand: #e4007c;
+  --ink: #15110f;
+  --muted: #6b6460;
+  --line: #e7e1dd;
+  --page: #fbfaf7;
+  --paid: #0a7a4b;
+  --warning: #fff1cc;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    16px / 1.4 system-ui,
+    sans-serif;
+}
+/* El marco mide de 320 a 1440 px: textos y campos no se estiran. Con .full, la pantalla usa todo el ancho. */
+body:where(:not(.full)) {
+  max-width: 480px;
+  margin-inline: auto;
+}
+/* SALE Negocio pega el marco a la orilla: la pantalla merchant pone su propio margen. */
+body.merchant {
+  margin-left: 0;
+  padding: 16px 20px;
+}
+h1,
+h2,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: 20px;
+}
+ul {
+  list-style: none;
+}
+fieldset {
+  border: 0;
+}
+.muted {
+  color: var(--muted);
+  font-size: 15px;
+}
+.card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+/* Un display propio le ganaría a hidden. Con :where, tus estilos le ganan a estos. */
+:where(form, .stack):where(:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Una lista en las columnas que quepan; en celular, una. */
+.columns:where(:not([hidden])) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  align-content: start;
+  column-gap: 32px;
+}
+label,
+legend {
+  font-weight: 600;
+  font-size: 14px;
+}
+input:where(:not([type="radio"], [type="checkbox"])) {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 0 16px;
+  border: 1px solid #8a827d;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.primary {
+  min-height: 54px;
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+/* En un teléfono girado el botón principal quedaría abajo, fuera de la vista. */
+@media (orientation: landscape) and (min-width: 480px) {
+  button.primary {
+    position: sticky;
+    bottom: 0;
+  }
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Opaco: si se queda a la vista, lo de abajo no se ve a través. */
+button.primary:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--brand) 45%, var(--page));
+  opacity: 1;
+}
+:is(button, input):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* Opciones de las que se elige una: un radio con cara de botón. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.choices label {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 72px;
+  min-height: 48px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+  text-align: center;
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+.choices label:has(:checked) {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+/* El margen es lo que tapa el botón principal cuando se queda a la vista. */
+.problem {
+  scroll-margin-bottom: 70px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--warning);
+}

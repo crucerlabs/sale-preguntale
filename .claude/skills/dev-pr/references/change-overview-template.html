@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="{{es-MX}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Feature}} {{PR #n}}</title>
+<style>
+/* Template: keep every token, class and marker; replace every {{placeholder}} and repeat the marked blocks. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --fg: #141b26; --muted: #5d6a7c; --line: #e0e5ec; --line-strong: #c5ceda;
+  --accent: #2457c5; --accent-bg: #e8eefb;
+  --new: #1f8a5b; --new-bg: #e6f4ec; --mod: #b0720f; --mod-bg: #fbf1df; --del: #c2413b; --del-bg: #fbe9e8;
+  --edge: #7a8697; --code-bg: #f5f7fa;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1319; --surface: #171d26; --fg: #e7ebf1; --muted: #93a0b2; --line: #273141; --line-strong: #3a4659;
+  --accent: #7ea2ff; --accent-bg: #1b2640;
+  --new: #4cc38a; --new-bg: #13281f; --mod: #e3ab4f; --mod-bg: #2b2213; --del: #f07a74; --del-bg: #2e1817;
+  --edge: #8592a5; --code-bg: #12171f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1319; --surface: #171d26; --fg: #e7ebf1; --muted: #93a0b2; --line: #273141; --line-strong: #3a4659;
+  --accent: #7ea2ff; --accent-bg: #1b2640;
+  --new: #4cc38a; --new-bg: #13281f; --mod: #e3ab4f; --mod-bg: #2b2213; --del: #f07a74; --del-bg: #2e1817;
+  --edge: #8592a5; --code-bg: #12171f; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 48px; }
+code { font-family: var(--mono); font-size: .86em; }
+
+/* hero */
+.hero { display: grid; gap: 14px; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.chip { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); }
+h1 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; margin: 0; text-wrap: balance; max-width: 22ch; }
+.lede { color: var(--muted); font-size: 17px; margin: 0; max-width: 60ch; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 8px; }
+.stat { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.stat b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.plus { color: var(--new); } .minus { color: var(--del); }
+
+/* sections */
+section { display: grid; gap: 16px; min-width: 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+h2 { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.hint { color: var(--muted); font-size: 14px; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid var(--c); background: var(--b); }
+.legend i.dash { border-style: dashed; }
+.legend i.line { height: 0; border-width: 2px 0 0; border-radius: 0; vertical-align: 3px; width: 18px; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.scroll { overflow-x: auto; padding: 20px 16px 8px; }
+figure svg { display: block; width: 100%; height: auto; min-width: 760px; }
+figcaption { padding: 10px 18px 14px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); }
+
+/* svg vocabulary */
+.box rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.box.new rect { fill: var(--new-bg); stroke: var(--new); }
+.box.mod rect { fill: var(--mod-bg); stroke: var(--mod); }
+.box.ext rect { fill: var(--bg); stroke: var(--edge); stroke-dasharray: 4 4; }
+.tn { fill: var(--fg); font: 600 13px var(--sans); }
+.ts { fill: var(--muted); font: 400 10.5px var(--mono); }
+.edge { stroke: var(--edge); stroke-width: 1.5; fill: none; }
+.edge.push { stroke: var(--accent); stroke-width: 2.25; }
+.edge.ret { stroke-dasharray: 5 4; }
+.edge.stop { stroke: var(--del); }
+.el { fill: var(--muted); font: 500 10.5px var(--mono); }
+.el.push { fill: var(--accent); font-weight: 500; }
+.el.stop { fill: var(--del); }
+.ah { fill: var(--edge); } .ahp { fill: var(--accent); } .ahs { fill: var(--del); }
+.life { stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 3 5; }
+.band { fill: var(--accent-bg); }
+.band-l { fill: var(--accent); font: 500 10.5px var(--mono); }
+
+/* api */
+.api { display: grid; gap: 16px; }
+.ep { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+.ep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.verb { font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .04em; padding: 3px 9px; border-radius: 6px; color: var(--c); background: var(--b); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+.path { font-family: var(--mono); font-size: 14.5px; font-weight: 500; word-break: break-all; }
+.what { color: var(--muted); font-size: 13.5px; margin-left: auto; }
+.verb.kind { --c: var(--fg); --b: var(--code-bg); }
+.aud { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 5px; color: var(--muted); background: var(--code-bg); border: 1px solid var(--line); }
+.aud.pub { color: var(--accent); background: var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; }
+.cols > div { padding: 16px 18px; min-width: 0; display: grid; gap: 10px; align-content: start; }
+.cols > div + div { border-left: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .cols { grid-template-columns: 1fr; }
+  .cols > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .what { margin-left: 0; width: 100%; }
+}
+.label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+pre.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+.k { color: var(--accent); } .s { color: var(--new); } .c { color: var(--muted); }
+.resp { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.st { font-family: var(--mono); font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 6px; justify-self: start; color: var(--c, var(--muted)); background: var(--b, var(--code-bg)); }
+.st.ok { --c: var(--new); --b: var(--new-bg); }
+.st.bad { --c: var(--del); --b: var(--del-bg); }
+
+/* bottom */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 5px; color: var(--c); background: var(--b); white-space: nowrap; }
+.tag.new { --c: var(--new); --b: var(--new-bg); }
+.tag.mod { --c: var(--mod); --b: var(--mod-bg); }
+.tag.plain { --c: var(--muted); --b: var(--code-bg); }
+.facts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.facts li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.facts li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+
+/* data: changed parts in context of the existing structure */
+.schema td:first-child { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.schema tr.ctx td { color: var(--muted); opacity: .75; }
+.schema tr.new td { background: var(--new-bg); }
+.schema tr.mod td { background: var(--mod-bg); }
+.schema tr.more td { color: var(--muted); font-style: italic; font-size: 12.5px; }
+
+/* file tree */
+.trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; overflow-x: auto; }
+.tree ul { margin-left: 7px; padding-left: 16px; border-left: 1px solid var(--line-strong); }
+.tree li { position: relative; padding: 3px 0; }
+.tree ul > li::before { content: ""; position: absolute; left: -16px; top: 13px; width: 11px; border-top: 1px solid var(--line-strong); }
+.tree ul > li:last-child::after { content: ""; position: absolute; left: -17px; top: 14px; bottom: 0; width: 3px; background: var(--surface); }
+.tree .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.tree .dir { font-weight: 500; color: var(--fg); }
+.tree .f { color: var(--fg); }
+.tree .dim { color: var(--muted); opacity: .75; }
+.tree .note { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.checks { display: grid; gap: 10px; }
+.check { display: grid; grid-template-columns: 4.2em 1fr; gap: 10px; align-items: baseline; font-size: 14px; }
+.verdict { font-size: 15px; margin: 0; }
+</style>
+
+<div class="wrap">
+
+  <!-- 1. HEADER: chips, one-line h1, one sentence for the user, stat strip (drop stats that are 0) -->
+  <header class="hero">
+    <div class="eyebrow">
+      <span class="chip">{{module id, e.g. propina}}</span>
+      <span class="chip">PR #{{n}}</span>
+    </div>
+    <h1>{{What the change builds, ≤ 8 words}}</h1>
+    <p class="lede">{{One sentence: what the payer, the team or the owner gets from it.}}</p>
+    <div class="stats">
+      <div class="stat"><b>{{n}}</b><span>new routes</span></div>
+      <div class="stat"><b>{{n}}</b><span>new events</span></div>
+      <div class="stat"><b>{{n}}</b><span>new tables</span></div>
+      <div class="stat"><b>{{n}}</b><span>files changed</span></div>
+      <div class="stat"><b><span class="plus">+{{X}}</span> <span class="minus">−{{Y}}</span></b><span>lines</span></div>
+    </div>
+  </header>
+
+  <!-- 2. ARCHITECTURE: one row per path the change adds, left → right. Box classes: new · mod · ext.
+       Every arrow has a label; the path the feature exists for uses .edge.push + #ahp. -->
+  <section>
+    <div class="sec-head">
+      <h2>Architecture</h2>
+      <div class="legend">
+        <span><i style="--c: var(--new); --b: var(--new-bg)"></i>new</span>
+        <span><i style="--c: var(--mod); --b: var(--mod-bg)"></i>changed</span>
+        <span><i class="dash" style="--c: var(--edge); --b: var(--bg)"></i>existing / outside the module</span>
+        <span><i class="line" style="--c: var(--accent)"></i>{{main path}}</span>
+      </div>
+    </div>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1100 300" role="img" aria-label="{{Same sentence as the caption, naming each box and arrow.}}">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+            <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahp"/></marker>
+          </defs>
+
+          <!-- row A: {{first path, e.g. "the payer proposes"}} — boxes 52 high, x step 210 -->
+          <g class="box ext"><rect x="20" y="40" width="150" height="52" rx="10"/><text class="tn" x="95" y="62" text-anchor="middle">{{bill.html}}</text><text class="ts" x="95" y="79" text-anchor="middle">{{screen}}</text></g>
+          <g class="box ext"><rect x="230" y="40" width="150" height="52" rx="10"/><text class="tn" x="305" y="62" text-anchor="middle">{{POST /proposals}}</text><text class="ts" x="305" y="79" text-anchor="middle">{{route}}</text></g>
+          <g class="box new"><rect x="440" y="40" width="180" height="52" rx="10"/><text class="tn" x="530" y="62" text-anchor="middle">{{Service.Propose}}</text><text class="ts" x="530" y="79" text-anchor="middle">{{computes the total}}</text></g>
+          <g class="box new"><rect x="680" y="40" width="150" height="52" rx="10"/><text class="tn" x="755" y="62" text-anchor="middle">{{tips}}</text><text class="ts" x="755" y="79" text-anchor="middle">{{table}}</text></g>
+
+          <line class="edge" x1="170" y1="66" x2="226" y2="66" marker-end="url(#ah)"/>
+          <text class="el" x="200" y="58" text-anchor="middle">{{order}}</text>
+          <line class="edge" x1="380" y1="66" x2="436" y2="66" marker-end="url(#ah)"/>
+          <text class="el" x="410" y="58" text-anchor="middle">{{bill}}</text>
+          <line class="edge" x1="620" y1="66" x2="676" y2="66" marker-end="url(#ah)"/>
+          <text class="el" x="650" y="58" text-anchor="middle">{{save}}</text>
+
+          <!-- vertical link between rows: centres aligned -->
+          <line class="edge" x1="755" y1="96" x2="755" y2="196" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <text class="el" x="765" y="150">{{mark paid}}</text>
+
+          <!-- row B: {{the path the change exists for, e.g. "the payment arrives"}} -->
+          <g class="box ext"><rect x="20" y="200" width="150" height="52" rx="10"/><text class="tn" x="95" y="222" text-anchor="middle">{{SALE}}</text><text class="ts" x="95" y="239" text-anchor="middle">{{confirms payments}}</text></g>
+          <g class="box mod"><rect x="230" y="200" width="150" height="52" rx="10"/><text class="tn" x="305" y="222" text-anchor="middle">{{sale.Receiver}}</text><text class="ts" x="305" y="239" text-anchor="middle">{{checks signature}}</text></g>
+          <g class="box new"><rect x="440" y="200" width="180" height="52" rx="10"/><text class="tn" x="530" y="222" text-anchor="middle">{{MarkPaid}}</text><text class="ts" x="530" y="239" text-anchor="middle">{{role}}</text></g>
+          <g class="box new"><rect x="680" y="200" width="150" height="52" rx="10"/><text class="tn" x="755" y="222" text-anchor="middle">{{Service.Earned}}</text><text class="ts" x="755" y="239" text-anchor="middle">{{role}}</text></g>
+          <g class="box ext"><rect x="890" y="200" width="150" height="52" rx="10"/><text class="tn" x="965" y="222" text-anchor="middle">{{Settings}}</text><text class="ts" x="965" y="239" text-anchor="middle">{{owner screen}}</text></g>
+
+          <line class="edge" x1="170" y1="226" x2="226" y2="226" marker-end="url(#ah)"/>
+          <text class="el" x="200" y="272" text-anchor="middle">{{payment.paid}}</text>
+          <line class="edge" x1="380" y1="226" x2="436" y2="226" marker-end="url(#ah)"/>
+          <line class="edge push" x1="620" y1="226" x2="676" y2="226" marker-end="url(#ahp)"/>
+          <text class="el push" x="650" y="272" text-anchor="middle">{{paid tips}}</text>
+          <line class="edge push" x1="830" y1="226" x2="886" y2="226" marker-end="url(#ahp)"/>
+          <text class="el push" x="860" y="272" text-anchor="middle">{{total}}</text>
+        </svg>
+      </div>
+      <figcaption>{{One sentence per row: what each path does. Name the accent line.}}</figcaption>
+    </figure>
+  </section>
+
+  <!-- 3. MAIN FLOW: sequence diagram of the one end-to-end path. Lifelines every 156px.
+       Shade the conditional part (.band + .band-l), early exits as red dashed returns (.edge.ret.stop + #sas). -->
+  <section>
+    <div class="sec-head">
+      <h2>{{From trigger to outcome}}</h2>
+      <p class="hint">{{One run, start to finish}}</p>
+    </div>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1100 380" role="img" aria-label="{{Same sentence as the caption, step by step.}}">
+          <defs>
+            <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+            <marker id="sap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahp"/></marker>
+            <marker id="sas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahs"/></marker>
+          </defs>
+
+          <rect class="band" x="150" y="176" width="940" height="190" rx="10"/>
+          <text class="band-l" x="1078" y="356" text-anchor="end">{{only when the bank accepts}}</text>
+
+          <!-- one lifeline + head box per participant -->
+          <line class="life" x1="80" y1="60" x2="80" y2="370"/>
+          <line class="life" x1="236" y1="60" x2="236" y2="370"/>
+          <line class="life" x1="392" y1="60" x2="392" y2="370"/>
+          <line class="life" x1="548" y1="60" x2="548" y2="370"/>
+          <line class="life" x1="704" y1="60" x2="704" y2="370"/>
+          <g class="box ext"><rect x="15" y="16" width="130" height="42" rx="9"/><text class="tn" x="80" y="42" text-anchor="middle">{{Screen}}</text></g>
+          <g class="box new"><rect x="171" y="16" width="130" height="42" rx="9"/><text class="tn" x="236" y="42" text-anchor="middle">{{Module}}</text></g>
+          <g class="box ext"><rect x="317" y="16" width="150" height="42" rx="9"/><text class="tn" x="392" y="42" text-anchor="middle">{{SALE}}</text></g>
+          <g class="box ext"><rect x="483" y="16" width="130" height="42" rx="9"/><text class="tn" x="548" y="42" text-anchor="middle">{{Bank}}</text></g>
+          <g class="box new"><rect x="629" y="16" width="150" height="42" rx="9"/><text class="tn" x="704" y="42" text-anchor="middle">{{tips}}</text></g>
+
+          <!-- messages: label 9px above the arrow, 40px between steps -->
+          <line class="edge" x1="80" y1="100" x2="232" y2="100" marker-end="url(#sa)"/>
+          <text class="el" x="158" y="91" text-anchor="middle">{{bill, percent}}</text>
+          <line class="edge" x1="236" y1="140" x2="388" y2="140" marker-end="url(#sa)"/>
+          <text class="el" x="314" y="131" text-anchor="middle">{{proposal}}</text>
+          <line class="edge ret stop" x1="392" y1="168" x2="240" y2="168" marker-end="url(#sas)"/>
+          <text class="el stop" x="314" y="161" text-anchor="middle">{{expired pass → stop}}</text>
+          <line class="edge push" x1="392" y1="220" x2="544" y2="220" marker-end="url(#sap)"/>
+          <text class="el push" x="470" y="211" text-anchor="middle">{{charge}}</text>
+          <line class="edge ret push" x1="548" y1="260" x2="396" y2="260" marker-end="url(#sap)"/>
+          <text class="el push" x="470" y="251" text-anchor="middle">{{accepted}}</text>
+          <line class="edge push" x1="392" y1="300" x2="240" y2="300" marker-end="url(#sap)"/>
+          <text class="el push" x="314" y="291" text-anchor="middle">{{payment.paid}}</text>
+          <line class="edge" x1="236" y1="340" x2="700" y2="340" marker-end="url(#sa)"/>
+          <text class="el" x="626" y="331" text-anchor="middle">{{mark paid}}</text>
+        </svg>
+      </div>
+      <figcaption>{{The one guarantee this flow gives, in a sentence.}}</figcaption>
+    </figure>
+  </section>
+
+  <!-- 4a. INCOMING: one .ep card per screen, route or event the change adds or changes.
+       .aud chip, who uses it: "payer" (.aud.pub) · "team" · "owner" · "SALE".
+       Kind → badge · left label / right label:
+         screen  SCREEN (.kind)  · Opened by / Shows
+         route   GET/POST/PUT    · Request   / Responses   (GET accent · POST new · PUT mod · DELETE del)
+         event   EVENT (mod)     · Payload   / Effect
+       Never a real secret, pass or payer_ref: use "…". -->
+  <section>
+    <div class="sec-head">
+      <h2>What the module receives</h2>
+      <p class="hint">{{e.g. 1 new route for the owner, 1 event}}</p>
+    </div>
+    <div class="api">
+
+      <article class="ep">
+        <div class="ep-head">
+          <span class="verb" style="--c: var(--new); --b: var(--new-bg)">{{POST}}</span>
+          <span class="path">{{/proposals}}</span>
+          <span class="aud pub">{{payer}}</span>
+          <span class="what">{{3-word purpose}}</span>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="label">Request</div>
+<pre class="code"><span class="k">Authorization</span>: Bearer …
+
+{
+  <span class="k">"{{bill_cents}}"</span>: <span class="s">{{10000}}</span>  <span class="c">// {{only when not obvious}}</span>
+}</pre>
+          </div>
+          <div>
+            <div class="label">Responses</div>
+            <div class="resp">
+              <div class="row"><span class="st ok">{{201}}</span><span>{{what happened}}</span></div>
+              <div class="row"><span class="st bad">{{400}}</span><span>{{every error branch the code has, one row each}}</span></div>
+            </div>
+            <!-- optional: <div class="label">Also</div> + .row with a plain .st for notable side behaviour -->
+          </div>
+        </div>
+      </article>
+
+      <!-- same card for an event or a screen: badge and labels per the table above -->
+      <article class="ep">
+        <div class="ep-head">
+          <span class="verb" style="--c: var(--mod); --b: var(--mod-bg)">EVENT</span>
+          <span class="path">{{payment.paid}}</span>
+          <span class="aud">SALE</span>
+          <span class="what">{{3-word purpose}}</span>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="label">Payload</div>
+<pre class="code">{ <span class="k">"install_id"</span>: <span class="s">"…"</span>, <span class="k">"metadata"</span>: { <span class="k">"{{tip_id}}"</span>: <span class="s">"…"</span> } }</pre>
+          </div>
+          <div>
+            <div class="label">Effect</div>
+            <div class="resp">
+              <div class="row"><span class="st ok">{{first time}}</span><span>{{what is saved}}</span></div>
+              <div class="row"><span class="st">{{repeated · not ours}}</span><span>{{nothing changes}}</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- repeat .ep for each further one -->
+    </div>
+  </section>
+
+  <!-- 4b. OUTGOING: one .ep card per call or message the module sends.
+         to SALE          POST               · Message / Outcome
+         screen to SALE   MESSAGE            · Data    / Effect     (sale:ready, sale:proposal)
+         outside service  POST/GET           · Message / Outcome    (must be in external_services)
+       The outcome says what the person sees when it fails. -->
+  <section>
+    <div class="sec-head">
+      <h2>What the module sends</h2>
+      <p class="hint">{{e.g. the proposal to SALE, signed}}</p>
+    </div>
+    <div class="api">
+
+      <article class="ep">
+        <div class="ep-head">
+          <span class="verb" style="--c: var(--accent); --b: var(--accent-bg)">{{POST}}</span>
+          <span class="path">{{SALE …/proposals}}</span>
+          <span class="aud">{{signed}}</span>
+          <span class="what">{{3-word purpose}}</span>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="label">Message</div>
+<pre class="code">{ <span class="k">"{{amount_cents}}"</span>: <span class="s">{{11500}}</span>, <span class="k">"{{concept}}"</span>: <span class="s">"{{Cuenta con 15% de propina}}"</span> }</pre>
+          </div>
+          <div>
+            <div class="label">Outcome</div>
+            <div class="resp">
+              <div class="row"><span class="st ok">{{201}}</span><span>{{what happens next}}</span></div>
+              <div class="row"><span class="st bad">{{409 · timeout}}</span><span>{{what the person sees, and what is or isn't saved}}</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- repeat .ep for each further one -->
+    </div>
+  </section>
+
+  <!-- 5a. DATA: one .card per new or changed table, showing the change among its columns:
+       existing ones as tr.ctx (grey), changed tr.mod, new tr.new. Wide table: ≤ 4 grey rows nearest
+       the change, the rest in one tr.more. If sale.module.json changed, one more card with
+       stores and external_services, before and after. -->
+  <section>
+    <div class="sec-head">
+      <h2>Data</h2>
+      <div class="legend">
+        <span><i style="--c: var(--new); --b: var(--new-bg)"></i>new</span>
+        <span><i style="--c: var(--mod); --b: var(--mod-bg)"></i>changed</span>
+        <span style="opacity:.8">grey = existing, for context</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Table <code>{{table_name}}</code></h3>
+      <div class="tbl">
+        <table class="schema">
+          <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr class="ctx"><td>{{install_id}}</td><td>{{uuid}}</td><td><span class="tag plain">PK</span></td><td></td></tr>
+            <tr class="ctx"><td>{{existing_column}}</td><td>{{type}}</td><td></td><td></td></tr>
+            <tr class="mod"><td>{{changed_column}}</td><td>{{type}}</td><td></td><td><span class="tag mod">changed</span> {{what changed, one line}}</td></tr>
+            <tr class="new"><td>{{new_column}}</td><td>{{type}}</td><td><span class="tag new">index</span></td><td><span class="tag new">new</span> {{meaning}}</td></tr>
+            <tr class="more"><td colspan="4">… {{n}} more columns</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5b. EXTRAS: ≤ 4 items worth knowing that no card shows: a new variable, a dependency, a manifest change. -->
+  <section class="card">
+    <h3>Also in this change</h3>
+    <ul class="facts">
+      <li><span>{{One line}}</span></li>
+    </ul>
+  </section>
+
+  <!-- 6. FILE STRUCTURE: source and test trees; tag new/changed; each new file's closest neighbour in .dim beside it;
+       .note after a file that holds more than its name says. Then the structure check. -->
+  <section>
+    <div class="sec-head">
+      <h2>File structure</h2>
+      <div class="legend">
+        <span><span class="tag new">new</span></span>
+        <span><span class="tag mod">changed</span></span>
+        <span style="opacity:.8">grey = existing file, for comparison</span>
+      </div>
+    </div>
+    <div class="trees">
+      <div class="card">
+        <ul class="tree">
+          <li><span class="line"><span class="dir">internal/{{module}}/</span></span>
+            <ul>
+              <li><span class="line"><span class="f">{{module.go}}</span><span class="tag mod">changed</span><span class="note">{{what}}</span></span></li>
+              <li><span class="line"><span class="dir">screens/</span></span>
+                <ul>
+                  <li><span class="line"><span class="dim">{{bill.html}}</span></span></li>
+                  <li><span class="line"><span class="f">{{new.html}}</span><span class="tag new">new</span></span></li>
+                </ul></li>
+            </ul></li>
+          <li><span class="line"><span class="dir">migrations/</span></span>
+            <ul><li><span class="line"><span class="f">{{00003_name.sql}}</span><span class="tag new">new</span></span></li></ul></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <ul class="tree">
+          <li><span class="line"><span class="dir">internal/{{module}}/</span></span>
+            <ul><li><span class="line"><span class="f">{{module_test.go}}</span><span class="tag mod">changed</span></span></li></ul></li>
+          <li><span class="line"><span class="dir">e2e/</span></span>
+            <ul><li><span class="line"><span class="f">{{module.spec.ts}}</span><span class="tag new">new</span></span></li></ul></li>
+        </ul>
+
+        <div class="label" style="margin-top:8px">Structure check</div>
+        <p class="verdict">{{One verdict sentence: does the change keep the existing structure?}}</p>
+        <div class="checks">
+          <div class="check"><span class="st ok">ok</span><span>{{Logic, routes and screens each in their place}}</span></div>
+          <div class="check"><span class="st ok">ok</span><span>{{The whole flow is tested in e2e/}}</span></div>
+          <div class="check"><span class="st">note</span><span>{{Real drift only, e.g. a calculation inside a route handler}}</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</html>

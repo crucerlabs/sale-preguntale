@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SALE session",
+  "type": "object",
+  "required": ["install_id", "test_amount_cents"],
+  "properties": {
+    "install_id": { "type": "string", "format": "uuid", "description": "La única instalación de quien trae este pase. Usa esta, no la de la dirección." },
+    "test_amount_cents": { "type": "integer", "description": "Lo que se cobra por cada pedido con una cuenta de prueba. Cero: se cobra el total." },
+    "screen": { "enum": ["customer", "team", "merchant"], "description": "La pantalla del pase." },
+    "point": {
+      "type": "object",
+      "required": ["id", "name"],
+      "description": "El QR donde se abrió la pantalla. Solo en customer y team.",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string", "description": "Como \"Mesa 4\". Lo puede cambiar el comercio: guarda el id." }
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": ["id"],
+      "description": "Quien cobra, solo en team. Siempre el mismo para esa persona en esta instalación, sin decir quién es.",
+      "properties": { "id": { "type": "string" } }
+    }
+  }
+}

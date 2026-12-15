@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: SALE modules
+  version: 1.0.0
+  description: >-
+    Lo que un módulo le pide a SALE. Cada solicitud, menos el registro, va firmada con Standard Webhooks
+    (https://www.standardwebhooks.com) sobre el cuerpo tal como se manda.
+servers:
+  - url: "{core}"
+    variables:
+      core: { default: "http://localhost:8781", description: La da SALE a cada módulo. }
+paths:
+  /modules/v1/registrations:
+    post:
+      summary: Registra tu módulo con la llave que te dio SALE
+      description: >-
+        No va firmada: aquí se recibe el secreto. SALE lee la ficha y el ícono en esa dirección. La llave sirve para un solo
+        módulo y vence a los 30 días; si algo falla no se gasta. Queda «No verificado»: lo ven solo los comercios que SALE le asignó a su creador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, address]
+              properties:
+                key: { type: string, description: "Empieza con sale_." }
+                address: { type: string, description: "Donde publicas sale.module.json, con https y sin el nombre del archivo." }
+      responses:
+        "201":
+          description: Registrado. El secreto no se vuelve a ver
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [module_id, name, secret]
+                properties:
+                  module_id: { type: string }
+                  name: { type: string }
+                  secret: { type: string, description: Firma todo lo que viaja entre tu servidor y SALE. }
+        default: { $ref: "#/components/responses/Error" }
+  /modules/v1/{module}/proposals:
+    post:
+      summary: Propone cuánto se paga
+      description: >-
+        No cobra. SALE le enseña el monto a quien paga, o al equipo del comercio, y ahí se confirma. Vence en 10 minutos.
+        Solo con el pase de customer o de team; di cuál en screen. Qué puede cada pantalla: screens.md.
+      parameters: &signed
+        - { name: module, in: path, required: true, schema: { type: string }, description: El id de la ficha. }
+        - { name: webhook-id, in: header, required: true, schema: { type: string } }
+        - { name: webhook-timestamp, in: header, required: true, schema: { type: string }, description: Segundos desde 1970. }
+        - { name: webhook-signature, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: schemas/proposal.schema.json } } }
+      responses:
+        "201":
+          description: Propuesta guardada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [proposal_id]
+                properties: { proposal_id: { type: string, format: uuid } }
+        default: { $ref: "#/components/responses/Error" }
+  /modules/v1/{module}/sessions:
+    post:
+      summary: Pregunta de quién es el pase de una pantalla
+      description: >-
+        Pregúntalo en cada solicitud que lea o cambie algo: SALE revisa el pase en ese momento. Di la pantalla en screen;
+        sin ella, solo sirve el pase de merchant. Uno de otra pantalla es wrong_screen. Qué puede cada pantalla: screens.md.
+      parameters: *signed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_token]
+              properties:
+                session_token: { type: string }
+                screen: { enum: [customer, team, merchant], description: "La pantalla que pregunta. Sin ella, merchant." }
+      responses:
+        "200":
+          description: El pase sirve
+          content: { application/json: { schema: { $ref: schemas/session.schema.json } } }
+        default: { $ref: "#/components/responses/Error" }
+components:
+  responses:
+    Error:
+      description: >-
+        invalid_signature 401 · module_suspended 403 · module_retired 403 · module_session_expired 409 (el pase venció, es inventado o no es de esa instalación) ·
+        wrong_screen 409 (el pase es de otra pantalla: es un error del módulo, no de la persona) · rate_limited 429 ·
+        invalid_amount 400 · invalid_concept 400. Al registrar: bad_key 401 · invalid_manifest 400 (también un nombre que no se permite) · unreachable 400 · taken_id 409 · taken_name 409 · rate_limited 429 (espera 3 segundos entre intentos). El mensaje de un 4xx, salvo 401 y 403, se le puede enseñar a la persona.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties: { code: { type: string }, message: { type: string } }

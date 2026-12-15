@@ -11,7 +11,7 @@ export SALE_DEV_IMAGE ?= $(shell sed -n 's/^SALE_DEV_IMAGE=//p' kit/sale-dev.env
 RACE = $(if $(filter 1,$(shell go env CGO_ENABLED)),-race)
 SKILLS := sale-viabilidad dev-spec dev-feature dev-review dev-debug dev-pr dev-address-pr-feedback dev-sync-skills
 
-.PHONY: dev sale vigente base puerto run check test e2e capturas conforme audit registro alta logs kit contrato stop
+.PHONY: publicar secreto llave dev sale vigente base puerto run check test e2e capturas conforme audit registro alta logs kit contrato stop
 
 dev: sale run ## Levanta todo. Tablero: http://localhost:8780
 
@@ -59,6 +59,15 @@ capturas: sale puerto ## Toma en capturas/ tus pantallas para el README
 audit: ## Vulnerabilidades conocidas en dependencias
 	go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 	cd e2e && pnpm audit
+
+publicar: ## Publica en Google Cloud (Cloud Run y Cloud SQL) con infra/produccion.env. La primera vez lo crea todo
+	infra/publicar.sh
+
+secreto: ## Guarda en Google Cloud el secreto que te contestó make registro
+	infra/publicar.sh secreto
+
+llave: ## Guarda en Google Cloud tu llave de la API de Anthropic, con la que el módulo contesta
+	infra/publicar.sh llave
 
 registro: ## Registra tu módulo publicado: make registro DIRECCION=<la de tu módulo>
 	@test -n "$(SALE)" -a -n "$(DIRECCION)" || { echo "Uso: make registro DIRECCION=https://tu-modulo.mx"; exit 1; }

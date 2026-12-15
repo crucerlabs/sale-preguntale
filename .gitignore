@@ -8,3 +8,6 @@ scratch/
 !/CLAUDE.md
 !/.claude/
 .claude/settings.local.json
+
+# Production values for infra/publicar.sh: never in Git.
+/infra/produccion.env

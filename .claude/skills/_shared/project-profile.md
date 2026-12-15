@@ -2,7 +2,7 @@
 
 Lo propio de este repositorio que las skills `dev-*` necesitan saber. `dev-sync-skills` lo mantiene al día. Si algo aquí no coincide con el repositorio, gana el repositorio: corrige esta hoja.
 
-Last synced: 2026-12-13 (plantilla inicial)
+Last synced: 2026-12-15 (Pregúntale a tu negocio)
 
 ## 1. Estructura
 
@@ -16,6 +16,7 @@ Un solo repositorio. `scratch/` guarda planes y notas, fuera de Git. Guía gener
 | Servidor y pantallas | Go, plantillas de la librería estándar, JavaScript sin compilar |
 | Base | PostgreSQL, migraciones con goose |
 | Pruebas en navegador | Playwright, en `e2e/` |
+| Modelo de lenguaje | Claude Haiku 5.5 con `github.com/anthropics/anthropic-sdk-go/v2`; modelo falso en `internal/fakemodel` |
 
 ## 3. Comandos de verificación
 
@@ -43,7 +44,7 @@ Sin formato fijo.
 ## 7. Ambientes
 
 - **Local:** `make dev`. Para depurar: el tablero `http://localhost:8780` enseña los eventos entregados, y `make logs` lo que dice SALE. Ahí el módulo sale verificado y hecho por SALE.
-- **Producción:** donde la persona lo publique (`Dockerfile`, https, PostgreSQL 18+), con las variables de `dev/env.sh` y los valores que da SALE. Se registra una sola vez con `make registro`; después, cada cambio de ficha lo aprueba SALE (`kit/contract/README.md`, "Cambiar la ficha").
+- **Producción:** Google Cloud con `make publicar` (`infra/`); la llave de Anthropic con `make llave`. O donde la persona lo publique (`Dockerfile`, https, PostgreSQL 18+), con las variables de `dev/env.sh` y los valores que da SALE. Se registra una sola vez con `make registro`; después, cada cambio de ficha lo aprueba SALE (`kit/contract/README.md`, "Cambiar la ficha").
 
 ## 8. Fronteras de confianza
 
@@ -52,11 +53,19 @@ Sin formato fijo.
 - **Propiedad:** toda consulta va acotada a una `install_id`.
 - **Dinero:** el servidor calcula en centavos; el módulo nunca cobra ni elige a quién.
 - **Eventos:** firma revisada, repetidos descartados, en una transacción.
-- **Datos personales:** ninguno de quien paga. `payer_ref` se borra con `payer.forgotten`.
+- **Datos personales:** ninguno de quien paga. `payer_ref` se borra con `payer.forgotten` y nunca sale hacia el modelo.
+- **Modelo de lenguaje:** servicio ajeno (`external_services`). Solo recibe la pregunta y sumas; cada número de su respuesta se comprueba.
 
 ## 9. Fallas propias de este proyecto
 
 Revisa las filas que toque tu cambio mientras escribes el código, y agrega aquí las que vayas encontrando.
+
+| Falla | Cómo evitarla |
+|---|---|
+| Una herramienta devuelve algo de un solo cobro o un `payer_ref` | Solo agregados; `TestNoToolEverReturnsAPayerRef` cubre cada herramienta |
+| Fechas en UTC en vez de hora de México | Todo pasa por `period` y `AT TIME ZONE` con `America/Mexico_City` |
+| Una respuesta tarda más que los 20 s de `call` | La pregunta se contesta aparte; la pantalla espera con `GET` de hasta 15 s |
+| El puerto 8782 y el SALE de desarrollo son compartidos con otros módulos | Si otro `make run` lo usa, espera: `make sale` recrea el contenedor de todos |
 
 ### 1. Dinero y propuestas
 

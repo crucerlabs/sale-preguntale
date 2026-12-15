@@ -1,18 +1,41 @@
 {
   "$schema": "./kit/contract/schemas/manifest.schema.json",
   "contract": "1",
-  "id": "propina",
-  "name": "Propina",
-  "description": "Tus clientes eligen cuánta propina dejar antes de pagar su cuenta.",
+  "id": "preguntale",
+  "name": "Pregúntale a tu negocio",
+  "description": "Pregunta en tus palabras cómo va tu negocio y recibe la respuesta con tus números, comprobados.",
   "icon": "/icon.png",
-  "website": "https://github.com/sale-mx/sale-modulo",
-  "keywords": ["propina", "propinas", "meseros", "servicio", "cuenta"],
-  "business_types": ["restaurants", "beauty", "services"],
-  "screens": { "customer": "/", "team": "/team", "merchant": "/settings" },
-  "events": { "path": "/events" },
-  "stores": [
-    "Los porcentajes que ofrece cada comercio",
-    "Cuenta y propina de cada pago, sin datos de quien pagó"
+  "website": "https://github.com/Cantuuuu/sale-preguntale",
+  "keywords": [
+    "ventas",
+    "reporte",
+    "preguntas",
+    "análisis",
+    "inteligencia artificial",
+    "asistente",
+    "horas",
+    "días",
+    "clientes que regresan",
+    "corte"
   ],
-  "external_services": []
+  "business_types": [],
+  "screens": { "merchant": "/panel" },
+  "events": { "path": "/events", "all_payments": true },
+  "payer_purpose": "contar clientes que regresan",
+  "stores": [
+    "Cada pago del comercio: monto, QR y hora, para contestar las preguntas del dueño. El concepto no se guarda",
+    "Un código anónimo de quien paga, por 90 días, solo para contar clientes que regresan; si se olvida, se conserva 24 horas en una lista aparte para que un pago atrasado no lo restaure",
+    "Las preguntas del dueño y sus respuestas, con las consultas que respaldan cada número, por 400 días"
+  ],
+  "external_services": [
+    {
+      "host": "api.anthropic.com",
+      "purpose": "Contestar las preguntas del dueño sobre sus ventas con un modelo de lenguaje (Claude)",
+      "sends": [
+        "la pregunta que escribe el dueño",
+        "totales y promedios de ventas por día, hora y QR del comercio, con los nombres de sus QR"
+      ],
+      "personal_data": false
+    }
+  ]
 }

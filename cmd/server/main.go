@@ -7,12 +7,19 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
+	"time"
+
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
 
 	"modulo"
-	"modulo/internal/propina"
+	"modulo/internal/fakemodel"
+	"modulo/internal/preguntale"
 	"modulo/kit/sale"
 	"modulo/migrations"
 )
@@ -23,6 +30,24 @@ func main() {
 		log.Error("el módulo se detuvo", "error", err)
 		os.Exit(1)
 	}
+}
+
+// model is the Anthropic client, or nil without a key: the screen then says it cannot answer yet.
+// In development, without a key, it talks to a scripted fake that costs nothing.
+func model(log *slog.Logger) *anthropic.Client {
+	opts := []option.RequestOption{option.WithRequestTimeout(30 * time.Second), option.WithMaxRetries(2)}
+	switch {
+	case os.Getenv("ANTHROPIC_API_KEY") != "":
+	case os.Getenv("MODULE_FAKE_MODEL") == "1":
+		log.Warn("no ANTHROPIC_API_KEY: the development fake model answers")
+		fake := httptest.NewServer(&fakemodel.Handler{})
+		opts = append(opts, option.WithBaseURL(fake.URL), option.WithAPIKey("fake"))
+	default:
+		log.Warn("no ANTHROPIC_API_KEY: questions cannot be answered")
+		return nil
+	}
+	client := anthropic.NewClient(opts...)
+	return &client
 }
 
 func run(log *slog.Logger, args []string) error {
@@ -58,8 +83,15 @@ func run(log *slog.Logger, args []string) error {
 	if err != nil {
 		return err
 	}
-	tips := propina.New(db, client, origins, log)
-	events, err := sale.Receiver(db, log, manifest.ID, secret, sale.Handlers{sale.PaymentPaid: propina.MarkPaid})
+	ask := preguntale.New(db, client, origins, log, model(log))
+	if n, err := strconv.Atoi(os.Getenv("MODULE_QUESTIONS_PER_DAY")); err == nil && n > 0 {
+		ask.DailyQuestions = n
+	}
+	go preguntale.PurgeEvery(ctx, db, log, 6*time.Hour)
+	events, err := sale.Receiver(db, log, manifest.ID, secret, sale.Handlers{
+		sale.PaymentPaid:    preguntale.RecordPayment,
+		sale.PayerForgotten: preguntale.ForgetPayer,
+	})
 	if err != nil {
 		return err
 	}
@@ -70,6 +102,6 @@ func run(log *slog.Logger, args []string) error {
 		mux.HandleFunc("GET /icon.png", sale.Icon(modulo.Icon))
 		mux.Handle("GET /ui/{file}", sale.UI())
 		mux.Handle("POST /events", events)
-		tips.Routes(mux)
+		ask.Routes(mux)
 	}))
 }

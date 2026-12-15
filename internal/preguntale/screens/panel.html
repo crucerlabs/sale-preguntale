@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pregúntale a tu negocio</title>
+    <link rel="stylesheet" href="ui/sale.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body class="merchant" data-sale-origin="{{.SaleOrigin}}">
+    <form id="ask" hidden>
+      <label for="question">¿Qué quieres saber de tus ventas?</label>
+      <input id="question" name="question" maxlength="300" autocomplete="off" placeholder="¿Qué día vendo más?" required />
+      <button class="primary" type="submit">Preguntar</button>
+      <p id="left" class="muted"></p>
+    </form>
+    <p id="thinking" class="muted" role="status" hidden>Estoy revisando tus cobros…</p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+    <button id="retry" type="button" hidden>Intentar otra vez</button>
+    <section id="answer" class="card" aria-live="polite" hidden></section>
+    <section id="suggestions" hidden>
+      <p class="muted">O toca una:</p>
+      <ul>
+        <li><button type="button">¿Cuánto vendí esta semana?</button></li>
+        <li><button type="button">¿Qué día de la semana vendo más?</button></li>
+        <li><button type="button">¿Cómo voy este mes contra el pasado?</button></li>
+        <li><button type="button">¿A qué hora vendo más?</button></li>
+      </ul>
+    </section>
+
+    <p id="cannot-answer" hidden>Todavía no puedo contestar preguntas. Vuelve más tarde.</p>
+    <p id="empty" hidden>Todavía no tengo cobros. Cuando te paguen con SALE, aquí podrás preguntar cómo va tu negocio.</p>
+    <section id="coverage" hidden>
+      <p id="coverage-count" class="muted"></p>
+      <p class="muted">Veo tus cobros con SALE. El efectivo no lo veo.</p>
+      <p id="coverage-test" class="muted" hidden></p>
+    </section>
+
+    <section id="recent" hidden>
+      <h2>Antes preguntaste</h2>
+      <div id="recent-list"></div>
+    </section>
+
+    <template id="answer-template">
+      <p class="muted asked"></p>
+      <p class="said"></p>
+      <p class="unverified problem" hidden></p>
+      <details>
+        <summary>Cómo lo calculé</summary>
+        <ol class="steps"></ol>
+      </details>
+    </template>
+  </body>
+</html>

@@ -15,8 +15,13 @@ Quien pide el cambio puede no saber programar. Háblale en su idioma, corto y si
 
 Las decisiones que cambian qué hace el módulo o cómo se ve son de quien lo pidió: explícale las opciones en corto, con tu recomendación, y pregúntale. Lo que aprendas del proyecto y haya que recordar siempre va en este archivo o, con `dev-sync-skills`, en `.claude/skills/_shared/project-profile.md`.
 
-Si el módulo todavía es Propina, es el ejemplo: sustitúyelo por el que te pidan. Cambia `internal/propina`, su migración (`00002`), sus pruebas en `e2e/` (también `capturas.spec.ts`) e `icon.png`, en `sale.module.json` `id`, `name`, `description`, `website`, `keywords` y `business_types`, y en `README.modulo.md` el nombre, la descripción, los pies de las capturas y lo que guarda (`stores`). La migración `00001` se queda; la tuya puede ser la `00002`, porque cada `id` tiene su propia base local. Quién hizo el módulo no va en la ficha: lo registra SALE.
-Cuando funcione, `README.modulo.md` pasa a ser el `README.md`, con tus capturas de `make capturas`, y borra `.github/readme/`: esas imágenes son de SALE.
+Este módulo es **Pregúntale a tu negocio**: el dueño pregunta en sus palabras por sus ventas y Claude Haiku (`claude-haiku-5-5`, el modelo barato de Anthropic) contesta con herramientas que solo devuelven sumas. Lo que lo hace confiable, y no se rompe:
+
+- **El modelo solo ve agregados.** Todo lo que recibe sale de `internal/preguntale/tools.go`: sumas y conteos del negocio, nunca un concepto (ni se guarda), quién pagó ni un `payer_ref`. Antes de mandarle un resultado, `Leaks` revisa que no lleve ningún `payer_ref` del negocio.
+- **Cada número de la respuesta se comprueba** (`grounding.go`) contra lo que dieron las herramientas; si falta, un reintento y luego se marca como "No pude comprobar". Una herramienta nueva debe devolver sus números para que se puedan comprobar.
+- **Con menos de 10 personas** reconocidas, nada sobre quién paga.
+- **Sin `ANTHROPIC_API_KEY`** en desarrollo contesta el modelo falso (`internal/fakemodel`), que siguen las pruebas. En producción, sin llave la pantalla dice que todavía no puede contestar. La llave la pone la persona con `make llave`: nunca en el chat ni en el repositorio.
+- Las preguntas se contestan aparte (`questions.go`): `POST` crea la pregunta y la pantalla espera con `GET`, que tarda hasta 15 s cada vez, porque `call` se rinde a los 20 s y Cloud Run solo da CPU mientras hay una solicitud abierta.
 
 **Publicar y registrar lo hace la persona**, siguiendo "Para publicarlo" de la [plantilla](https://github.com/sale-mx/sale-modulo#para-publicarlo). La llave la escribe ella en su terminal con `make registro`, y el secreto que le contesta lo pone ella en su servidor: nunca se los pidas en el chat ni los guardes en el repositorio. Tú preparas la ficha y le dices qué revisará SALE.
 Los comandos que le des para su terminal, cortos: lo largo, en variables (`MODULO=…`) o en un archivo con los pasos, porque una línea larga se parte al pegarla. En Windows todo va en Git Bash.
@@ -45,12 +50,14 @@ Los comandos que le des para su terminal, cortos: lo largo, en variables (`MODUL
 
 ## Mapa
 
-| Dónde               | Qué                                                                                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kit/contract/`     | El contrato: `capabilities.md`, `screens.md`, `events.md`, `openapi.yaml`, `schemas/`                                                                |
-| `kit/sale/`         | `Client` (`ProposeFrom`, `AsCustomer`, `AsTeam`, `AsMerchant`), `Receiver` (eventos), `Render` (pantallas), `OpenDB`, `Migrate`, `Handler` y `Serve` |
-| `kit/sale-dev.env`  | La versión de SALE compilado con la que corren `make dev` y las pruebas                                                                              |
-| `kit/saletest/`     | Base aparte, eventos firmados y un SALE falso para las pruebas                                                                                       |
-| `internal/propina/` | El ejemplo: lógica, una pantalla por cada una de la ficha, con sus rutas, y pruebas                                                                  |
-| `cmd/server/`       | Variables, rutas y arranque                                                                                                                          |
-| `kit/e2e/sale.ts`   | Abrir cada pantalla, pagar y entrar como comercio en las pruebas de navegador; se importan desde `e2e/sale.ts`                                       |
+| Dónde                  | Qué                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit/contract/`        | El contrato: `capabilities.md`, `screens.md`, `events.md`, `openapi.yaml`, `schemas/`                                                                |
+| `kit/sale/`            | `Client` (`ProposeFrom`, `AsCustomer`, `AsTeam`, `AsMerchant`), `Receiver` (eventos), `Render` (pantallas), `OpenDB`, `Migrate`, `Handler` y `Serve` |
+| `kit/sale-dev.env`     | La versión de SALE compilado con la que corren `make dev` y las pruebas                                                                              |
+| `kit/saletest/`        | Base aparte, eventos firmados y un SALE falso para las pruebas                                                                                       |
+| `internal/preguntale/` | Cobros, herramientas (`tools.go`), comprobación (`grounding.go`), el modelo (`ask.go`), preguntas y la pantalla del dueño                            |
+| `internal/fakemodel/`  | Modelo falso para pruebas y `make dev`                                                                                                               |
+| `infra/`               | `make publicar`, `make secreto` y `make llave` en Google Cloud                                                                                       |
+| `cmd/server/`          | Variables, rutas y arranque                                                                                                                          |
+| `kit/e2e/sale.ts`      | Abrir cada pantalla, pagar y entrar como comercio en las pruebas de navegador; se importan desde `e2e/sale.ts`                                       |

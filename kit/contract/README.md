@@ -58,13 +58,17 @@ SALE usa la ficha que aprobó, no la que publiques después. Si cambias el nombr
 - El `id` no cambia nunca: otro `id` es otro módulo, con otra llave.
 - Si cambias de dirección o se filtra tu secreto, pídeselo a SALE: lo cambia sin registrar otra vez. El secreto nuevo vale en cuanto SALE lo aplica, así que cámbialo de inmediato en tu servidor; los eventos que fallen mientras tanto se reintentan.
 
+## Apagado por el comercio
+
+Si el comercio apaga tu módulo, sale de todos sus QR, tanto de lo que abre quien paga como de lo que usa el equipo: ahí se vuelve a escribir el monto. Al encenderlo otra vez, el comercio elige de nuevo en qué QR se usa.
+
 ## Pausado por SALE
 
-SALE puede pausar un módulo. Mientras tanto, sus pantallas no se abren, SALE contesta 403 `module_suspended` y los eventos esperan: llegan cuando lo reanuda. El comercio lo sigue viendo, opaco, como "Pausado por SALE", y puede apagarlo.
+SALE puede pausar un módulo. Mientras tanto, sus pantallas no se abren, SALE contesta 403 `module_suspended` y los eventos esperan: llegan cuando lo reanuda. El comercio lo sigue viendo, opaco, como "Pausado por SALE", y puede apagarlo. Sus QR lo recuerdan: mientras, quien paga escribe el monto, y al reanudarlo vuelven a abrirlo.
 
 ## Retirado por SALE
 
-SALE también puede retirar un módulo, y eso no se deshace. Se apaga en todos los comercios, ninguno lo vuelve a ver, sus pantallas no se abren y SALE contesta 403 `module_retired`. Los eventos que no le habían llegado se borran y no se le mandan más, tampoco `payer.forgotten`; solo puede llegar uno que ya iba en camino. Lo que guarde de quien pagó bórralo tú. Su `id` y su nombre quedan ocupados: registrarlo otra vez da `taken_id` o `taken_name`.
+SALE también puede retirar un módulo, y eso no se deshace. Se apaga en todos los comercios, ninguno lo vuelve a ver, sus pantallas no se abren y SALE contesta 403 `module_retired`. En sus QR, quien paga escribe el monto. Los eventos que no le habían llegado se borran y no se le mandan más, tampoco `payer.forgotten`; solo puede llegar uno que ya iba en camino. Lo que guarde de quien pagó bórralo tú. Su `id` y su nombre quedan ocupados: registrarlo otra vez da `taken_id` o `taken_name`.
 
 ## Dinero
 
